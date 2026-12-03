@@ -1,12 +1,11 @@
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import GavelIcon from '@mui/icons-material/Gavel';
-import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import { Chip, Skeleton, Stack } from '@mui/material';
 import type { ReactElement } from 'react';
 import { formatNumber } from '@/shared/utils/format-number';
 import { useSiteStats } from '../hooks';
 
-const SKELETON_COUNT = 3;
+const SKELETON_COUNT = 2;
 
 interface StatChipItem {
   key: string;
@@ -34,7 +33,6 @@ export function StatChips() {
   const items: StatChipItem[] = [
     { key: 'judgments', icon: <GavelIcon />, label: `已收錄 ${formatNumber(data.judgmentCount)} 筆判決` },
     { key: 'cases', icon: <ForumOutlinedIcon />, label: `${formatNumber(data.caseCount)} 則網友回報` },
-    { key: 'users', icon: <PeopleOutlineIcon />, label: `${formatNumber(data.userCount)} 位實名會員` },
   ];
 
   return (

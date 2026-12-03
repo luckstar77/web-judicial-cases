@@ -147,7 +147,6 @@ export interface CaseListItem {
   /** 已遮罩 */
   defendantIdNo: string;
   imageUrls: string[];
-  authorDisplayName?: string;
   likeCount: number;
   commentCount: number;
   /** ISO 8601 */
@@ -203,5 +202,4 @@ export interface LikeState {
 export interface SiteStats {
   judgmentCount: number;
   caseCount: number;
-  userCount: number;
 }

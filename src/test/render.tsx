@@ -7,6 +7,8 @@ import { ROUTER_FUTURE_FLAGS, ROUTER_PROVIDER_FUTURE_FLAGS } from '@/app/router-
 
 interface RenderOptions {
   route?: string;
+  /** 路由樣式（含參數，例如 `/cases/:id`）；未指定時使用 route 的 pathname */
+  path?: string;
   /** 其他路由（例如導頁目標），用來驗證 navigate 結果 */
   extraRoutes?: { path: string; element: ReactElement }[];
 }
@@ -16,10 +18,13 @@ export interface RenderWithProvidersResult extends RenderResult {
 }
 
 /** 以完整 Provider（Query / Theme / Auth / Snackbar / Helmet）與記憶體路由渲染元件。 */
-export const renderWithProviders = (ui: ReactElement, { route = '/', extraRoutes = [] }: RenderOptions = {}): RenderWithProvidersResult => {
+export const renderWithProviders = (
+  ui: ReactElement,
+  { route = '/', path = route.split('?')[0], extraRoutes = [] }: RenderOptions = {},
+): RenderWithProvidersResult => {
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false, staleTime: 0 }, mutations: { retry: false } });
-  const router = createMemoryRouter([{ path: route.split('?')[0], element: ui }, ...extraRoutes], {
+  const router = createMemoryRouter([{ path, element: ui }, ...extraRoutes], {
     initialEntries: [route],
     future: ROUTER_FUTURE_FLAGS,
   });

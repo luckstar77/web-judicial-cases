@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -22,10 +22,10 @@ const renderHero = () => renderWithProviders(<SearchHero />, { extraRoutes: EXTR
 const keywordOf = (search: string) => new URLSearchParams(search).get('keyword');
 
 describe('SearchHero', () => {
-  it('shows stat chips from GET /v1/stats', async () => {
+  it('shows judgment and report stat chips from GET /v1/stats without the member count', async () => {
     server.use(
       http.get(`${API_BASE_URL}${API_PATHS.stats}`, () =>
-        HttpResponse.json({ status: 'ok', code: API_CODES.success, data: { judgmentCount: 12345, caseCount: 67, userCount: 890 } }),
+        HttpResponse.json({ status: 'ok', code: API_CODES.success, data: { judgmentCount: 12345, caseCount: 67 } }),
       ),
     );
 
@@ -33,7 +33,8 @@ describe('SearchHero', () => {
 
     expect(await screen.findByText('已收錄 12,345 筆判決')).toBeInTheDocument();
     expect(screen.getByText('67 則網友回報')).toBeInTheDocument();
-    expect(screen.getByText('890 位實名會員')).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: '平台統計' })).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByText(/會員/)).not.toBeInTheDocument();
   });
 
   it('navigates to judgment search results with the keyword', async () => {

@@ -2,9 +2,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
-import { Alert, Avatar, Box, Button, Container, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Container, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import { BRAND_COLORS } from '@/app/theme';
 import { CommentSection } from '@/features/engagement/components/CommentSection';
 import { LikeButton } from '@/features/engagement/components/LikeButton';
 import { isApiErrorCode } from '@/shared/api/api-error';
@@ -22,7 +21,6 @@ import { ImageGallery } from './components/ImageGallery';
 import { TargetInfo } from './components/TargetInfo';
 import { useCaseDetail } from './hooks';
 
-const ANONYMOUS_AUTHOR = '匿名網友';
 const DESCRIPTION_LENGTH = 80;
 
 function DetailSkeleton() {
@@ -70,7 +68,6 @@ export function CaseDetailPage() {
     return <DetailSkeleton />;
   }
 
-  const author = item.authorDisplayName || ANONYMOUS_AUTHOR;
   const location = [item.location, item.district].filter(Boolean).join(' ');
 
   return (
@@ -87,17 +84,12 @@ export function CaseDetailPage() {
           <Typography variant="h1" sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, overflowWrap: 'anywhere' }}>
             {item.title}
           </Typography>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Avatar sx={{ width: 32, height: 32, bgcolor: BRAND_COLORS.accentLight, color: BRAND_COLORS.accentDark, fontSize: '0.875rem' }} aria-hidden>
-              {author.slice(0, 1)}
-            </Avatar>
-            <Typography variant="body2" color="text.secondary">
-              <strong>{author}</strong> ·{' '}
-              <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>
-                {formatRelativeTime(item.createdAt)}
-              </time>
-            </Typography>
-          </Stack>
+          <Typography variant="body2" color="text.secondary">
+            發布於{' '}
+            <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>
+              {formatRelativeTime(item.createdAt)}
+            </time>
+          </Typography>
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
             {location && (
               <Button

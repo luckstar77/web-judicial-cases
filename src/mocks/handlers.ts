@@ -162,7 +162,6 @@ const toCaseItem = (db: MockDb, record: CaseRecord): CaseListItem => {
     defendantPhone: maskHalf(record.defendantPhone),
     defendantIdNo: maskHalf(record.defendantIdNo),
     imageUrls: record.imageUrls,
-    authorDisplayName: record.authorDisplayName,
     likeCount: record.baseLikeCount + likesOf(db, key).size,
     commentCount: commentCount(db, key),
     createdAt: record.createdAt,
@@ -546,7 +545,6 @@ export const createHandlers = ({ db = createMockDb(), latency = false }: Handler
         defendantPhone: text('defendantPhone'),
         defendantIdNo: text('defendantIdNo'),
         imageUrls: images.map(blobUrl).filter(Boolean),
-        authorDisplayName: user.displayName ?? '',
         baseLikeCount: 0,
         createdAt: now,
         updatedAt: now,
@@ -565,7 +563,6 @@ export const createHandlers = ({ db = createMockDb(), latency = false }: Handler
       return ok({
         judgmentCount: db.cityStats.reduce((sum, item) => sum + item.judgmentCount, 0),
         caseCount: db.cases.length,
-        userCount: db.baseUserCount + db.users.length,
       });
     }),
   ];

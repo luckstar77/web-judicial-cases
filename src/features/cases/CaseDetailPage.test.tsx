@@ -1,0 +1,40 @@
+import { screen } from '@testing-library/react';
+import { http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { server } from '@/mocks/server';
+import { ok } from '@/mocks/utils';
+import type { CaseDetail } from '@/shared/api/types';
+import { API_PATHS } from '@/shared/constants/api';
+import { API_BASE_URL } from '@/shared/constants/env';
+import { buildCaseDetailPath, ROUTES } from '@/shared/constants/routes';
+import { buildCase, CASE_FIXTURE } from '@/test/factories';
+import { renderWithProviders } from '@/test/render';
+import { CaseDetailPage } from './CaseDetailPage';
+
+/** 固定回報內容並清空留言，讓畫面只呈現回報本身。 */
+const renderDetail = (item: CaseDetail) => {
+  server.use(
+    http.get(`${API_BASE_URL}${API_PATHS.caseDetail}`, () => ok(item)),
+    http.get(`${API_BASE_URL}${API_PATHS.caseComments}`, () => ok({ list: [] })),
+  );
+  return renderWithProviders(<CaseDetailPage />, { route: buildCaseDetailPath(item.id), path: ROUTES.caseDetail });
+};
+
+describe('CaseDetailPage', () => {
+  it('shows the report and when it was posted', async () => {
+    renderDetail(buildCase());
+
+    expect(await screen.findByRole('heading', { level: 1, name: CASE_FIXTURE.title })).toBeInTheDocument();
+    expect(screen.getByText('網友回報・未經查證')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '事件經過' })).toBeInTheDocument();
+    expect(screen.getByText('月租 18,000 元')).toBeInTheDocument();
+    expect(screen.getByText(`${CASE_FIXTURE.minutesAgo} 分鐘前`)).toBeInTheDocument();
+  });
+
+  it('shows only the posted time under the title, without naming whoever posted the report', async () => {
+    renderDetail(buildCase());
+
+    const postedTime = await screen.findByText(`${CASE_FIXTURE.minutesAgo} 分鐘前`);
+    expect(postedTime.parentElement).toHaveTextContent(new RegExp(`^發布於 ${CASE_FIXTURE.minutesAgo} 分鐘前$`));
+  });
+});

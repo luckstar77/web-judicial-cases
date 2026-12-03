@@ -3,8 +3,6 @@ import { commentTargetKey, createCommentFixtures, type CommentRecord } from './f
 import { CITY_STATS_FIXTURE, createJudgmentFixtures, type JudgmentRecord } from './fixtures/judgments';
 import { createUserFixtures, type UserRecord } from './fixtures/users';
 
-const BASE_USER_COUNT = 1286;
-
 export interface MockDb {
   judgments: JudgmentRecord[];
   cases: CaseRecord[];
@@ -13,7 +11,6 @@ export interface MockDb {
   /** targetKey → 按讚使用者 uid */
   likes: Map<string, Set<string>>;
   cityStats: typeof CITY_STATS_FIXTURE;
-  baseUserCount: number;
   nextCaseId: () => number;
   nextCommentId: () => number;
 }
@@ -33,7 +30,6 @@ export const createMockDb = (now: Date = new Date()): MockDb => {
     users: createUserFixtures(),
     likes: new Map(),
     cityStats: CITY_STATS_FIXTURE,
-    baseUserCount: BASE_USER_COUNT,
     nextCaseId: () => {
       caseId += 1;
       return caseId;
