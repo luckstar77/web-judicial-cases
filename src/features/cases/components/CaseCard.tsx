@@ -14,7 +14,6 @@ import { formatRelativeTime } from '@/shared/utils/format-date';
 import { formatNumber, formatRent } from '@/shared/utils/format-number';
 
 const MAX_THUMBNAILS = 3;
-const ANONYMOUS_AUTHOR = '匿名網友';
 const UNKNOWN_LOCATION = '地區未提供';
 const WHITESPACE_PATTERN = /\s+/g;
 
@@ -108,26 +107,21 @@ export function CaseCard({ item }: { item: CaseListItem }) {
           )}
         </Stack>
         <Divider sx={{ my: 1.5 }} />
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', color: 'text.secondary' }}>
-          <Stack direction="row" spacing={2}>
-            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-label={`${item.likeCount} 個讚`}>
-              <FavoriteBorderIcon sx={{ fontSize: 18 }} aria-hidden />
-              <Typography variant="body2">{formatNumber(item.likeCount)}</Typography>
-            </Stack>
-            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-label={`${item.commentCount} 則留言`}>
-              <ChatBubbleOutlineIcon sx={{ fontSize: 18 }} aria-hidden />
-              <Typography variant="body2">{formatNumber(item.commentCount)}</Typography>
-            </Stack>
-            {item.imageUrls.length > 0 && (
-              <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-hidden>
-                <PhotoLibraryOutlinedIcon sx={{ fontSize: 18 }} />
-                <Typography variant="body2">{item.imageUrls.length}</Typography>
-              </Stack>
-            )}
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center', color: 'text.secondary' }}>
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-label={`${item.likeCount} 個讚`}>
+            <FavoriteBorderIcon sx={{ fontSize: 18 }} aria-hidden />
+            <Typography variant="body2">{formatNumber(item.likeCount)}</Typography>
           </Stack>
-          <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: '45%' }}>
-            {item.authorDisplayName || ANONYMOUS_AUTHOR}
-          </Typography>
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-label={`${item.commentCount} 則留言`}>
+            <ChatBubbleOutlineIcon sx={{ fontSize: 18 }} aria-hidden />
+            <Typography variant="body2">{formatNumber(item.commentCount)}</Typography>
+          </Stack>
+          {item.imageUrls.length > 0 && (
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} aria-hidden>
+              <PhotoLibraryOutlinedIcon sx={{ fontSize: 18 }} />
+              <Typography variant="body2">{item.imageUrls.length}</Typography>
+            </Stack>
+          )}
         </Stack>
       </CardActionArea>
     </Card>

@@ -12,7 +12,6 @@ export interface CaseRecord {
   defendantPhone: string;
   defendantIdNo: string;
   imageUrls: string[];
-  authorDisplayName: string;
   baseLikeCount: number;
   createdAt: string;
   updatedAt: string;
@@ -27,7 +26,6 @@ interface CaseSeed {
   defendantName: string;
   defendantPhone?: string;
   defendantIdNo?: string;
-  author: string;
   images?: string[];
   hoursAgo: number;
   likes: number;
@@ -54,7 +52,6 @@ const SEEDS: CaseSeed[] = [
     defendantName: '王大明',
     defendantPhone: '0912345678',
     defendantIdNo: 'A123456789',
-    author: '大安區包租公',
     images: ['租約影本', 'LINE 對話截圖', '房屋現況'],
     hoursAgo: 3,
     likes: 42,
@@ -72,7 +69,6 @@ const SEEDS: CaseSeed[] = [
     rent: 13500,
     defendantName: '劉文雄',
     defendantPhone: '0922789456',
-    author: '板橋小資族',
     images: ['點交照片', '清潔收據'],
     hoursAgo: 9,
     likes: 27,
@@ -88,7 +84,6 @@ const SEEDS: CaseSeed[] = [
     district: '西屯區',
     rent: 9800,
     defendantName: '鄭國榮',
-    author: '逢甲學生',
     hoursAgo: 20,
     likes: 18,
   },
@@ -105,7 +100,6 @@ const SEEDS: CaseSeed[] = [
     rent: 22000,
     defendantName: '林美玲',
     defendantPhone: '0933111222',
-    author: '中山區房東',
     images: ['燒破的窗簾', '管委會通知'],
     hoursAgo: 30,
     likes: 35,
@@ -121,7 +115,6 @@ const SEEDS: CaseSeed[] = [
     district: '三民區',
     rent: 7500,
     defendantName: '張雅婷',
-    author: '南部打工仔',
     images: ['天花板漏水'],
     hoursAgo: 52,
     likes: 21,
@@ -139,7 +132,6 @@ const SEEDS: CaseSeed[] = [
     defendantName: '吳家豪',
     defendantPhone: '0955666777',
     defendantIdNo: 'H120987654',
-    author: '中壢上班族',
     images: ['匯款紀錄', '假租約'],
     hoursAgo: 75,
     likes: 64,
@@ -156,7 +148,6 @@ const SEEDS: CaseSeed[] = [
     district: '東區',
     rent: 10000,
     defendantName: '陳志明',
-    author: '台南老屋房東',
     images: ['地板抓痕', '門框損壞', '修繕估價單'],
     hoursAgo: 120,
     likes: 16,
@@ -172,7 +163,6 @@ const SEEDS: CaseSeed[] = [
     district: '新莊區',
     rent: 11000,
     defendantName: '黃建華',
-    author: '新莊租屋族',
     hoursAgo: 160,
     likes: 39,
   },
@@ -187,7 +177,6 @@ const SEEDS: CaseSeed[] = [
     rent: 16000,
     defendantName: '蔡美惠',
     defendantPhone: '0988123456',
-    author: '木柵房東阿姨',
     images: ['樓梯間雜物'],
     hoursAgo: 200,
     likes: 12,
@@ -202,7 +191,6 @@ const SEEDS: CaseSeed[] = [
     district: '北區',
     rent: 6500,
     defendantName: '李淑惠',
-    author: '一中街學生',
     hoursAgo: 260,
     likes: 48,
   },
@@ -218,7 +206,6 @@ const SEEDS: CaseSeed[] = [
     rent: 12000,
     defendantName: '許哲維',
     defendantPhone: '0970555888',
-    author: '高雄小房東',
     hoursAgo: 320,
     likes: 30,
   },
@@ -232,7 +219,6 @@ const SEEDS: CaseSeed[] = [
     district: '東區',
     rent: 14500,
     defendantName: '洪美華',
-    author: '竹科工程師',
     hoursAgo: 410,
     likes: 9,
   },
@@ -246,7 +232,6 @@ const SEEDS: CaseSeed[] = [
     district: '萬華區',
     rent: 8500,
     defendantName: '郭建志',
-    author: '西門町上班族',
     hoursAgo: 520,
     likes: 7,
   },
@@ -260,7 +245,6 @@ const SEEDS: CaseSeed[] = [
     district: '三重區',
     rent: 15000,
     defendantName: '邱冠廷',
-    author: '三重房東',
     images: ['堆滿貨物的房間'],
     hoursAgo: 700,
     likes: 14,
@@ -281,7 +265,6 @@ export const createCaseFixtures = (now: Date = new Date()): CaseRecord[] =>
       defendantPhone: seed.defendantPhone ?? '',
       defendantIdNo: seed.defendantIdNo ?? '',
       imageUrls: (seed.images ?? []).map((label, imageIndex) => createEvidenceImage(label, index + imageIndex)),
-      authorDisplayName: seed.author,
       baseLikeCount: seed.likes,
       createdAt,
       updatedAt: createdAt,
