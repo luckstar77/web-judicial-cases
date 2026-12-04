@@ -1,19 +1,47 @@
-import { delay, http, type HttpHandler } from 'msw';
+import { delay, http, HttpResponse, type HttpHandler } from 'msw';
 import { DISPLAY_NAME_MAX_LENGTH, MOCK_FIREBASE_TOKEN_PREFIX, NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/features/auth/constants';
 import { CASE_LIMITS, IMAGE_LIMITS } from '@/features/cases/constants';
 import { COMMENT_MAX_LENGTH } from '@/features/engagement/types';
-import type { AuthResult, CaseListItem, Comment, JudgmentDetail, JudgmentListItem, LikeState, UserProfile } from '@/shared/api/types';
+import { COORDINATE_BOUNDS } from '@/features/geo-hazards/constants';
+import { NOMINATIM_SEARCH_URL } from '@/features/geo-hazards/geocoder';
+import type {
+  ActiveFaultDistance,
+  ActiveFaultTrace,
+  AuthResult,
+  CaseListItem,
+  Comment,
+  GeoHazardDatasetCode,
+  GeoPoint,
+  JudgmentDetail,
+  JudgmentListItem,
+  LikeState,
+  UserProfile,
+} from '@/shared/api/types';
 import { API_CODES, API_PATHS, HTTP_STATUS } from '@/shared/constants/api';
 import { API_BASE_URL } from '@/shared/constants/env';
 import { isDistrictOfCity, isTaiwanCity } from '@/shared/constants/taiwan-districts';
 import { toJudgmentCity } from '@/shared/utils/city-name';
 import { createMockDb, type MockDb } from './db';
 import type { CaseRecord } from './fixtures/cases';
+import {
+  DEFAULT_FAULT_RADIUS_KM,
+  FAULT_ZONE_HALF_WIDTH_METERS,
+  findLiquefactionZone,
+  LIQUEFACTION_LEVEL_TEXT,
+  LIQUEFACTION_TILE_PNG_BASE64,
+  MAX_FAULT_RADIUS_KM,
+  MOCK_LIQUEFACTION_TILE_ORIGIN,
+  NOMINATIM_FIXTURES,
+  normalizeNominatimQuery,
+  parseTilePath,
+  toTileCentre,
+} from './fixtures/geo-hazards';
 import { commentTargetKey } from './fixtures/comments';
 import type { JudgmentRecord } from './fixtures/judgments';
 import type { UserRecord } from './fixtures/users';
 import {
   detectImageType,
+  distanceToPolylineMeters,
   fail,
   IMAGE_SIGNATURE_BYTES,
   maskHalf,
@@ -42,6 +70,8 @@ const WARNING_LIST_MAX = 100;
 const WARNING_DEFAULT_RENT_MAX = 1_000_000;
 const WARNING_DEFAULT_MIN_COUNT = 2;
 const MOCK_IP = '203.69.88.120';
+const METERS_PER_KM = 1000;
+const GEO_DATA_UNAVAILABLE_MESSAGE = 'geo hazard data is not available yet';
 
 const url = (path: string) => `${API_BASE_URL}${path}`;
 
@@ -200,6 +230,53 @@ const blobUrl = (file: File): string => {
   }
 };
 
+/** 與後端 class-validator 相同：lat / lng 必須是數字且在臺灣範圍內，否則回錯誤訊息。 */
+const parseGeoPoint = (params: URLSearchParams): GeoPoint | string => {
+  const lat = Number(params.get('lat') ?? Number.NaN);
+  const lng = Number(params.get('lng') ?? Number.NaN);
+  if (!Number.isFinite(lat) || lat < COORDINATE_BOUNDS.minLat || lat > COORDINATE_BOUNDS.maxLat) {
+    return `lat must be a number between ${COORDINATE_BOUNDS.minLat} and ${COORDINATE_BOUNDS.maxLat}`;
+  }
+  if (!Number.isFinite(lng) || lng < COORDINATE_BOUNDS.minLng || lng > COORDINATE_BOUNDS.maxLng) {
+    return `lng must be a number between ${COORDINATE_BOUNDS.minLng} and ${COORDINATE_BOUNDS.maxLng}`;
+  }
+  return { lat, lng };
+};
+
+const parseRadiusKm = (params: URLSearchParams): number | string => {
+  if (!params.has('radiusKm')) {
+    return DEFAULT_FAULT_RADIUS_KM;
+  }
+  const radiusKm = Number(params.get('radiusKm'));
+  return Number.isFinite(radiusKm) && radiusKm > 0 && radiusKm <= MAX_FAULT_RADIUS_KM
+    ? radiusKm
+    : `radiusKm must be a positive number not greater than ${MAX_FAULT_RADIUS_KM}`;
+};
+
+const toFaultDistance = (point: GeoPoint, fault: ActiveFaultTrace): ActiveFaultDistance => ({
+  name: fault.name,
+  category: fault.category,
+  categoryLabel: fault.categoryLabel,
+  certainty: fault.certainty,
+  certaintyLabel: fault.certaintyLabel,
+  distanceMeters: Math.round(Math.min(...fault.lines.map((line) => distanceToPolylineMeters(point, line)))),
+});
+
+/** 和後端一樣：同一條斷層有多筆斷層跡時，取最近的一筆代表這條斷層。 */
+const toNearestByName = (point: GeoPoint, faults: ActiveFaultTrace[]): ActiveFaultDistance[] => {
+  const nearestByName = new Map<string, ActiveFaultDistance>();
+  faults.forEach((fault) => {
+    const distance = toFaultDistance(point, fault);
+    const known = nearestByName.get(distance.name);
+    if (!known || distance.distanceMeters < known.distanceMeters) {
+      nearestByName.set(distance.name, distance);
+    }
+  });
+  return [...nearestByName.values()].sort((a, b) => a.distanceMeters - b.distanceMeters);
+};
+
+const decodeBase64 = (value: string): ArrayBuffer => Uint8Array.from(atob(value), (char) => char.charCodeAt(0)).buffer;
+
 interface HandlerOptions {
   db?: MockDb;
   /** 模擬網路延遲（瀏覽器 mock 模式使用；測試設 0） */
@@ -212,6 +289,10 @@ export const createHandlers = ({ db = createMockDb(), latency = false }: Handler
       await delay();
     }
   };
+
+  const availableDataset = (code: GeoHazardDatasetCode) => db.geoHazardDatasets.find((item) => item.code === code && item.isAvailable);
+
+  const geoDataUnavailable = () => fail(API_CODES.notFound, GEO_DATA_UNAVAILABLE_MESSAGE);
 
   const createComment = async (request: Request, kind: 'judgment' | 'case', idField: 'filesetId' | 'caseId') => {
     await wait();
@@ -556,6 +637,71 @@ export const createHandlers = ({ db = createMockDb(), latency = false }: Handler
     http.post(url(API_PATHS.caseComments), ({ request }) => createComment(request, 'case', 'caseId')),
     http.get(url(API_PATHS.caseLikes), ({ request }) => getLikes(request, 'case', 'caseId')),
     http.post(url(API_PATHS.caseLikesToggle), ({ request }) => toggleLike(request, 'case', 'caseId')),
+
+    // ---------- Geo hazards ----------
+    http.get(url(API_PATHS.geoLiquefaction), async ({ request }) => {
+      await wait();
+      const point = parseGeoPoint(new URL(request.url).searchParams);
+      if (typeof point === 'string') {
+        return validationError(point);
+      }
+      const dataset = availableDataset('liquefaction');
+      if (!dataset) {
+        return geoDataUnavailable();
+      }
+      const zone = findLiquefactionZone(point);
+      const level = zone?.level ?? 'unsurveyed';
+      return ok({ level, ...LIQUEFACTION_LEVEL_TEXT[level], ...(zone ? { surveyYear: zone.surveyYear } : {}), dataset });
+    }),
+    http.get(url(API_PATHS.geoActiveFaults), async ({ request }) => {
+      await wait();
+      const params = new URL(request.url).searchParams;
+      const point = parseGeoPoint(params);
+      if (typeof point === 'string') {
+        return validationError(point);
+      }
+      const radiusKm = parseRadiusKm(params);
+      if (typeof radiusKm === 'string') {
+        return validationError(radiusKm);
+      }
+      const dataset = availableDataset('active_fault');
+      if (!dataset) {
+        return geoDataUnavailable();
+      }
+      const distances = toNearestByName(point, db.faultTraces);
+      const nearest = distances[0];
+      return ok({
+        ...(nearest ? { nearest } : {}),
+        isWithinFaultZone: nearest !== undefined && nearest.distanceMeters <= FAULT_ZONE_HALF_WIDTH_METERS,
+        faultZoneHalfWidthMeters: FAULT_ZONE_HALF_WIDTH_METERS,
+        radiusKm,
+        nearbyFaults: distances.filter((item) => item.distanceMeters <= radiusKm * METERS_PER_KM),
+        dataset,
+      });
+    }),
+    http.get(url(API_PATHS.geoActiveFaultTraces), async () => {
+      await wait();
+      const dataset = availableDataset('active_fault');
+      return dataset ? ok({ list: db.faultTraces, dataset }) : geoDataUnavailable();
+    }),
+    http.get(url(API_PATHS.geoDatasets), async () => {
+      await wait();
+      return ok({ list: db.geoHazardDatasets });
+    }),
+
+    // ---------- 假的液化潛勢圖磚：顏色和 liquefaction 查詢用同一份分區資料 ----------
+    http.get(`${MOCK_LIQUEFACTION_TILE_ORIGIN}/*`, ({ request }) => {
+      const tile = parseTilePath(new URL(request.url).pathname);
+      const level = tile ? findLiquefactionZone(toTileCentre(tile))?.level : undefined;
+      return HttpResponse.arrayBuffer(decodeBase64(LIQUEFACTION_TILE_PNG_BASE64[level ?? 'none']), { headers: { 'Content-Type': 'image/png' } });
+    }),
+
+    // ---------- 第三方：OpenStreetMap Nominatim（mock 模式與測試不連外） ----------
+    http.get(NOMINATIM_SEARCH_URL, async ({ request }) => {
+      await wait();
+      const query = normalizeNominatimQuery(new URL(request.url).searchParams.get('q') ?? '');
+      return HttpResponse.json(NOMINATIM_FIXTURES[query] ?? []);
+    }),
 
     // ---------- Others ----------
     http.get(url(API_PATHS.stats), async () => {

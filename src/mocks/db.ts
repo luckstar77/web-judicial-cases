@@ -1,6 +1,8 @@
+import type { ActiveFaultTrace, GeoHazardDataset } from '@/shared/api/types';
 import { createCaseFixtures, type CaseRecord } from './fixtures/cases';
 import { commentTargetKey, createCommentFixtures, type CommentRecord } from './fixtures/comments';
 import { CITY_STATS_FIXTURE, createJudgmentFixtures, type JudgmentRecord } from './fixtures/judgments';
+import { createGeoHazardDatasetFixtures, FAULT_TRACE_FIXTURES } from './fixtures/geo-hazards';
 import { createUserFixtures, type UserRecord } from './fixtures/users';
 
 export interface MockDb {
@@ -11,6 +13,9 @@ export interface MockDb {
   /** targetKey → 按讚使用者 uid */
   likes: Map<string, Set<string>>;
   cityStats: typeof CITY_STATS_FIXTURE;
+  /** 把 `isAvailable` 改成 false 可模擬「圖資尚未完成首次同步」（20400）。 */
+  geoHazardDatasets: GeoHazardDataset[];
+  faultTraces: ActiveFaultTrace[];
   nextCaseId: () => number;
   nextCommentId: () => number;
 }
@@ -30,6 +35,8 @@ export const createMockDb = (now: Date = new Date()): MockDb => {
     users: createUserFixtures(),
     likes: new Map(),
     cityStats: CITY_STATS_FIXTURE,
+    geoHazardDatasets: createGeoHazardDatasetFixtures(now),
+    faultTraces: FAULT_TRACE_FIXTURES,
     nextCaseId: () => {
       caseId += 1;
       return caseId;

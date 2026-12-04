@@ -17,6 +17,10 @@ export const API_PATHS = {
   caseLikes: '/case_likes',
   caseLikesToggle: '/case_likes/toggle',
   stats: '/stats',
+  geoLiquefaction: '/geo_hazards/liquefaction',
+  geoActiveFaults: '/geo_hazards/active_faults',
+  geoActiveFaultTraces: '/geo_hazards/active_fault_traces',
+  geoDatasets: '/geo_hazards/datasets',
 } as const;
 
 export const API_CODES = {

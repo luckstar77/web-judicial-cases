@@ -197,6 +197,89 @@ export interface LikeState {
   liked: boolean;
 }
 
+// ---------- Geo hazards ----------
+
+/** WGS84 座標。 */
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
+export type GeoHazardDatasetCode = 'liquefaction' | 'active_fault';
+
+export interface GeoHazardDataset {
+  code: GeoHazardDatasetCode;
+  name: string;
+  provider: string;
+  license: string;
+  referenceUrl: string;
+  /** 使用限制，顯示結果時須一併呈現。 */
+  notice: string;
+  version?: string;
+  featureCount: number;
+  /** ISO 8601：最近一次成功向官方確認的時間 */
+  checkedAt?: string;
+  /** ISO 8601：最近一次圖資內容變動的時間 */
+  dataChangedAt?: string;
+  nextCheckAt?: string;
+  checkIntervalDays: number;
+  isAvailable: boolean;
+  isLastSyncFailed: boolean;
+  /** 官方圖磚網址樣板（`{z}/{y}/{x}`），只有 liquefaction 會有。 */
+  tileUrlTemplate?: string;
+}
+
+export type LiquefactionLevel = 'high' | 'medium' | 'low' | 'unsurveyed';
+
+export interface LiquefactionResult {
+  level: LiquefactionLevel;
+  label: string;
+  description: string;
+  /** 未調查區沒有 */
+  surveyYear?: string;
+  dataset: GeoHazardDataset;
+}
+
+export type ActiveFaultCategory = 'first' | 'second';
+export type ActiveFaultCertainty = 'observed' | 'inferred';
+
+export interface ActiveFaultDistance {
+  name: string;
+  category: ActiveFaultCategory;
+  categoryLabel: string;
+  certainty: ActiveFaultCertainty;
+  certaintyLabel: string;
+  /** 到斷層跡的最短距離（整數公尺，估算值） */
+  distanceMeters: number;
+}
+
+export interface ActiveFaultsResult {
+  nearest?: ActiveFaultDistance;
+  isWithinFaultZone: boolean;
+  faultZoneHalfWidthMeters: number;
+  radiusKm: number;
+  nearbyFaults: ActiveFaultDistance[];
+  dataset: GeoHazardDataset;
+}
+
+/** 經緯度順序為 `[lng, lat]`（GeoJSON 慣例）。 */
+export type LngLat = [number, number];
+
+export interface ActiveFaultTrace {
+  name: string;
+  category: ActiveFaultCategory;
+  categoryLabel: string;
+  certainty: ActiveFaultCertainty;
+  certaintyLabel: string;
+  /** 多條折線，每個點是 `[lng, lat]` */
+  lines: LngLat[][];
+}
+
+export interface ActiveFaultTraceList {
+  list: ActiveFaultTrace[];
+  dataset: GeoHazardDataset;
+}
+
 // ---------- Others ----------
 
 export interface SiteStats {

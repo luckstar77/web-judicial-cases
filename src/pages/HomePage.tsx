@@ -1,3 +1,4 @@
+import { GeoHazardTeaser } from '@/features/home/components/GeoHazardTeaser';
 import { HowItWorks } from '@/features/home/components/HowItWorks';
 import { LatestCasesSection } from '@/features/home/components/LatestCasesSection';
 import { SearchHero } from '@/features/home/components/SearchHero';
@@ -12,6 +13,7 @@ export function HomePage() {
       <SearchHero />
       <HowItWorks />
       <LatestCasesSection />
+      <GeoHazardTeaser />
       <TrustSection />
     </>
   );

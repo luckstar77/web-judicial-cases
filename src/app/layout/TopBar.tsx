@@ -17,7 +17,7 @@ export function TopBar() {
       <Container maxWidth="lg" disableGutters sx={{ px: { xs: 2, md: 3 } }}>
         <Toolbar disableGutters sx={{ minHeight: { xs: 56, md: 64 }, gap: 2 }}>
           <Logo />
-          <Box component="nav" aria-label="主要導覽" sx={{ display: { xs: 'none', md: 'flex' }, ml: 3, gap: 0.5 }}>
+          <Box component="nav" aria-label="主要導覽" sx={{ display: { xs: 'none', md: 'flex' }, ml: { md: 1, lg: 3 }, gap: { md: 0, lg: 0.5 } }}>
             {DESKTOP_NAV_ITEMS.map((item) => {
               const active = isNavActive(pathname, item.to);
               return (
@@ -30,12 +30,15 @@ export function TopBar() {
                     color: active ? 'primary.main' : 'text.secondary',
                     fontWeight: active ? 700 : 500,
                     position: 'relative',
-                    px: 1.5,
+                    // 900～1200px 收窄間距，6 個項目才不會擠到換行
+                    px: { md: 1, lg: 1.5 },
+                    minWidth: 0,
+                    whiteSpace: 'nowrap',
                     '&::after': {
                       content: '""',
                       position: 'absolute',
-                      left: 12,
-                      right: 12,
+                      left: { md: 8, lg: 12 },
+                      right: { md: 8, lg: 12 },
                       bottom: 2,
                       height: 2,
                       borderRadius: '4px',
@@ -56,7 +59,7 @@ export function TopBar() {
               variant="contained"
               color="secondary"
               startIcon={<AddIcon />}
-              sx={{ display: { xs: 'none', md: 'inline-flex' } }}
+              sx={{ display: { xs: 'none', md: 'inline-flex' }, whiteSpace: 'nowrap', flexShrink: 0 }}
             >
               我要回報
             </Button>

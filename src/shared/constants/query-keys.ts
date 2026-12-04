@@ -1,4 +1,4 @@
-import type { CaseListParams, WarningNameParams } from '@/shared/api/types';
+import type { CaseListParams, GeoPoint, WarningNameParams } from '@/shared/api/types';
 
 export type EngagementKind = 'judgment' | 'case';
 
@@ -18,6 +18,13 @@ export const queryKeys = {
     feed: (filters: Omit<CaseListParams, 'page'>) => ['cases', 'feed', filters] as const,
     search: (keyword: string) => ['cases', 'search', keyword] as const,
     detail: (id: number) => ['cases', 'detail', id] as const,
+  },
+  geoHazards: {
+    all: ['geo-hazards'] as const,
+    liquefaction: (point: GeoPoint | null) => ['geo-hazards', 'liquefaction', point?.lat ?? null, point?.lng ?? null] as const,
+    activeFaults: (point: GeoPoint | null, radiusKm: number) => ['geo-hazards', 'active-faults', point?.lat ?? null, point?.lng ?? null, radiusKm] as const,
+    activeFaultTraces: ['geo-hazards', 'active-fault-traces'] as const,
+    datasets: ['geo-hazards', 'datasets'] as const,
   },
   engagement: {
     all: ['engagement'] as const,

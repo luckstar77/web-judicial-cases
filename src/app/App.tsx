@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { RouterProvider } from 'react-router-dom';
+import { createAppRouter } from './create-app-router';
 import { AppProviders } from './providers';
 import { createQueryClient } from './query-client';
-import { ROUTER_FUTURE_FLAGS, ROUTER_PROVIDER_FUTURE_FLAGS } from './router-future';
-import { appRoutes } from './routes';
+import { ROUTER_PROVIDER_FUTURE_FLAGS } from './router-future';
 
-const router = createBrowserRouter(appRoutes, { future: ROUTER_FUTURE_FLAGS });
+// 在模組載入時就建立：要比 main.tsx 的 initAnalytics 先整理好網址列，否則網址不是標準寫法的那次載入 GA 不會啟動
+const router = createAppRouter();
 
 export function App() {
   const [queryClient] = useState(createQueryClient);

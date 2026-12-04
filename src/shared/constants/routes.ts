@@ -9,6 +9,7 @@ export const ROUTES = {
   profile: '/me',
   faq: '/faq',
   about: '/about',
+  geoHazards: '/geo-hazards',
 } as const;
 
 export const SEARCH_PARAMS = {
@@ -16,6 +17,8 @@ export const SEARCH_PARAMS = {
   page: 'page',
   city: 'city',
   district: 'district',
+  lat: 'lat',
+  lng: 'lng',
 } as const;
 
 const withQuery = (path: string, params: Record<string, string | number | undefined>): string => {

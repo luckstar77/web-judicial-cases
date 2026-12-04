@@ -194,7 +194,11 @@ export function CaseListPage() {
         </Button>
       }
     >
-      <Seo title={keyword ? `「${keyword}」的網友回報` : '網友回報'} description="房東與房客分享的真實租屋經驗與糾紛回報，簽約前先看看。" />
+      <Seo
+        title={keyword ? `「${keyword}」的網友回報` : '網友回報'}
+        analyticsTitle={keyword ? '網友回報搜尋結果' : '網友回報'}
+        description="房東與房客分享的真實租屋經驗與糾紛回報，簽約前先看看。"
+      />
       <Stack spacing={3}>
         <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: '16px' }}>
           <Stack spacing={1.5}>

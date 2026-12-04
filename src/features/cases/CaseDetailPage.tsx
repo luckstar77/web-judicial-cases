@@ -22,6 +22,8 @@ import { TargetInfo } from './components/TargetInfo';
 import { useCaseDetail } from './hooks';
 
 const DESCRIPTION_LENGTH = 80;
+/** 載入中的標題，也是告訴 Google Analytics 的標題：回報的標題是網友自己寫的，可能有姓名，不送給 GA */
+const PAGE_TITLE = '回報詳情';
 
 function DetailSkeleton() {
   return (
@@ -65,14 +67,20 @@ export function CaseDetailPage() {
   }
 
   if (isPending) {
-    return <DetailSkeleton />;
+    // 載入中就先給標題：頁面瀏覽紀錄在換頁當下送出，不能還掛著上一頁的標題
+    return (
+      <>
+        <Seo title={PAGE_TITLE} />
+        <DetailSkeleton />
+      </>
+    );
   }
 
   const location = [item.location, item.district].filter(Boolean).join(' ');
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
-      <Seo title={item.title} description={item.content.slice(0, DESCRIPTION_LENGTH)} />
+      <Seo title={item.title} analyticsTitle={PAGE_TITLE} description={item.content.slice(0, DESCRIPTION_LENGTH)} />
       <Button component={RouterLink} to={ROUTES.cases} startIcon={<ArrowBackIcon />} color="inherit" sx={{ mb: 2, color: 'text.secondary' }}>
         返回網友回報
       </Button>

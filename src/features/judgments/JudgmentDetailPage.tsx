@@ -97,7 +97,13 @@ export function JudgmentDetailPage() {
   const backPath = keyword ? buildJudgmentSearchPath(keyword) : ROUTES.judgments;
 
   if (isPending) {
-    return <DetailSkeleton />;
+    // 載入中就先給標題：頁面瀏覽紀錄在換頁當下送出，不能還掛著上一頁的標題
+    return (
+      <>
+        <Seo title="判決詳情" />
+        <DetailSkeleton />
+      </>
+    );
   }
 
   if (isError) {

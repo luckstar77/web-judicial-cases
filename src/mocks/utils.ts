@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw';
-import type { Paginated } from '@/shared/api/types';
+import type { GeoPoint, LngLat, Paginated } from '@/shared/api/types';
 import { API_CODES, HTTP_STATUS, PAGE_LIMIT } from '@/shared/constants/api';
 
 const MASK_CHAR = '*';
@@ -133,4 +133,32 @@ export const normalizePhone = (phone: string): string => {
     return `+${stripped}`;
   }
   return `${TW_COUNTRY_CODE}${stripped.replace(/^0/, '')}`;
+};
+
+const METERS_PER_DEGREE_LAT = 110_574;
+const METERS_PER_DEGREE_LNG_AT_EQUATOR = 111_320;
+const DEGREES_TO_RADIANS = Math.PI / 180;
+
+/**
+ * 點到折線（`[lng, lat]`）的最短距離（公尺）。以查詢點為中心做等距圓柱投影，
+ * 十公里內誤差很小，對 mock 資料已足夠；後端以正式的幾何運算為準。
+ */
+export const distanceToPolylineMeters = (point: GeoPoint, line: LngLat[]): number => {
+  const metersPerDegreeLng = METERS_PER_DEGREE_LNG_AT_EQUATOR * Math.cos(point.lat * DEGREES_TO_RADIANS);
+  const project = ([lng, lat]: LngLat) => ({ x: (lng - point.lng) * metersPerDegreeLng, y: (lat - point.lat) * METERS_PER_DEGREE_LAT });
+  const projected = line.map(project);
+  if (projected.length === 1) {
+    return Math.hypot(projected[0].x, projected[0].y);
+  }
+  let min = Number.POSITIVE_INFINITY;
+  for (let index = 1; index < projected.length; index += 1) {
+    const start = projected[index - 1];
+    const end = projected[index];
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const lengthSquared = dx * dx + dy * dy;
+    const t = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, -(start.x * dx + start.y * dy) / lengthSquared));
+    min = Math.min(min, Math.hypot(start.x + t * dx, start.y + t * dy));
+  }
+  return min;
 };

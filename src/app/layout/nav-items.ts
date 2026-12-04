@@ -9,6 +9,7 @@ export const DESKTOP_NAV_ITEMS: NavItem[] = [
   { label: '首頁', to: ROUTES.home },
   { label: '判決查詢', to: ROUTES.judgments },
   { label: '網友回報', to: ROUTES.cases },
+  { label: '地質風險', to: ROUTES.geoHazards },
   { label: '常見問題', to: ROUTES.faq },
   { label: '關於我們', to: ROUTES.about },
 ];

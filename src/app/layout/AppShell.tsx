@@ -1,8 +1,8 @@
 import { Box } from '@mui/material';
-import { useEffect } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import type { MouseEvent } from 'react';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { RouteProgress } from '@/shared/components/RouteProgress';
-import { trackPageView } from '@/shared/utils/analytics';
+import { usePageViewTracking } from '@/shared/hooks/use-page-view-tracking';
 import { BottomNav } from './BottomNav';
 import { Footer } from './Footer';
 import { BOTTOM_NAV_OFFSET } from './nav-items';
@@ -10,18 +10,24 @@ import { TopBar } from './TopBar';
 
 const MAIN_CONTENT_ID = 'main-content';
 
-export function AppShell() {
-  const location = useLocation();
+/**
+ * 直接把焦點移到主要內容，不走瀏覽器預設的 `#main-content` 跳轉：
+ * 那會多一筆沒有 state 的瀏覽紀錄，頁面記在 state 裡的東西（例如地質風險頁選定的位置）就不見了。
+ */
+const skipToMainContent = (event: MouseEvent<HTMLAnchorElement>): void => {
+  event.preventDefault();
+  document.getElementById(MAIN_CONTENT_ID)?.focus();
+};
 
-  useEffect(() => {
-    trackPageView(`${location.pathname}${location.search}`);
-  }, [location.pathname, location.search]);
+export function AppShell() {
+  usePageViewTracking();
 
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', pb: { xs: BOTTOM_NAV_OFFSET, md: 0 } }}>
       <Box
         component="a"
         href={`#${MAIN_CONTENT_ID}`}
+        onClick={skipToMainContent}
         sx={{
           position: 'absolute',
           left: 8,

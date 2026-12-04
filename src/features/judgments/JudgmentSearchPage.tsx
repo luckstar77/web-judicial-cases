@@ -129,6 +129,7 @@ export function JudgmentSearchPage() {
     <PageContainer title="判決查詢" subtitle="查詢公開的租賃糾紛法院判決，簽約前多一分保障">
       <Seo
         title={keyword ? `「${keyword}」的判決查詢結果` : '判決查詢'}
+        analyticsTitle={keyword ? '判決查詢結果' : '判決查詢'}
         description="輸入房東或房客姓名，查詢公開的租賃糾紛法院判決紀錄，包含裁判日期、地區、租金與勝訴方。"
       />
       <Box sx={{ mb: { xs: 3, md: 4 } }}>
