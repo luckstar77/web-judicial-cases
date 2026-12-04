@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { RouterProvider } from 'react-router-dom';
+import { createAppRouter } from './create-app-router';
 import { AppProviders } from './providers';
 import { createQueryClient } from './query-client';
-import { ROUTER_FUTURE_FLAGS, ROUTER_PROVIDER_FUTURE_FLAGS } from './router-future';
-import { appRoutes } from './routes';
+import { ROUTER_PROVIDER_FUTURE_FLAGS } from './router-future';
 
-const router = createBrowserRouter(appRoutes, { future: ROUTER_FUTURE_FLAGS });
+const router = createAppRouter();
 
 export function App() {
   const [queryClient] = useState(createQueryClient);

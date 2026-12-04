@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { ROUTES } from '@/shared/constants/routes';
 import { FACEBOOK_PAGE_URL } from '@/shared/constants/site';
 import { renderWithProviders } from '@/test/render';
 import { Footer } from './Footer';
@@ -11,6 +12,12 @@ describe('Footer', () => {
     renderWithProviders(<Footer />);
 
     expect(screen.getByRole('link', { name: '粉絲專頁' })).toHaveAttribute('href', FACEBOOK_PAGE_URL);
+  });
+
+  it('links to the geo hazard lookup (the mobile entry, like FAQ and About)', () => {
+    renderWithProviders(<Footer />);
+
+    expect(screen.getByRole('link', { name: '地質風險' })).toHaveAttribute('href', ROUTES.geoHazards);
   });
 
   it('does not link to the source code repositories', () => {

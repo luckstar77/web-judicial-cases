@@ -7,6 +7,7 @@ import type { CaseDetail } from '@/shared/api/types';
 import { API_PATHS } from '@/shared/constants/api';
 import { API_BASE_URL } from '@/shared/constants/env';
 import { buildCaseDetailPath, ROUTES } from '@/shared/constants/routes';
+import { SITE_NAME } from '@/shared/constants/site';
 import { buildCase, CASE_FIXTURE } from '@/test/factories';
 import { renderWithProviders } from '@/test/render';
 import { CaseDetailPage } from './CaseDetailPage';
@@ -36,5 +37,13 @@ describe('CaseDetailPage', () => {
 
     const postedTime = await screen.findByText(`${CASE_FIXTURE.minutesAgo} 分鐘前`);
     expect(postedTime.parentElement).toHaveTextContent(new RegExp(`^發布於 ${CASE_FIXTURE.minutesAgo} 分鐘前$`));
+  });
+
+  it('already carries its own page title while the report is still loading', () => {
+    document.title = `常見問題｜${SITE_NAME}`;
+
+    renderWithProviders(<CaseDetailPage />, { route: '/cases/1', path: ROUTES.caseDetail });
+
+    expect(document.title).toBe(`回報詳情｜${SITE_NAME}`);
   });
 });

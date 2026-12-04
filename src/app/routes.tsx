@@ -23,6 +23,7 @@ export const appRoutes: RouteObject[] = [
           { path: ROUTES.caseDetail, lazy: async () => ({ Component: (await import('@/features/cases/CaseDetailPage')).CaseDetailPage }) },
           { path: ROUTES.legacyUpload, element: <Navigate to={ROUTES.caseCreate} replace /> },
           { path: ROUTES.profile, lazy: async () => ({ Component: (await import('@/features/profile/ProfilePage')).ProfilePage }) },
+          { path: ROUTES.geoHazards, lazy: async () => ({ Component: (await import('@/features/geo-hazards/GeoHazardsPage')).GeoHazardsPage }) },
           { path: ROUTES.faq, lazy: async () => ({ Component: (await import('@/pages/FaqPage')).FaqPage }) },
           { path: ROUTES.about, lazy: async () => ({ Component: (await import('@/pages/AboutPage')).AboutPage }) },
           { path: '*', lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).NotFoundPage }) },
