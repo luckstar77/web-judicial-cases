@@ -1,5 +1,5 @@
 import { IS_API_MOCK, IS_PRODUCTION } from '@/shared/constants/env';
-import { GA_MEASUREMENT_ID } from '@/shared/constants/site';
+import { DEFAULT_TITLE, GA_MEASUREMENT_ID } from '@/shared/constants/site';
 
 const GTAG_SCRIPT_URL = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
 const PAGE_VIEW_EVENT = 'page_view';
@@ -14,6 +14,13 @@ declare global {
 }
 
 const isEnabled = (): boolean => IS_PRODUCTION && !IS_API_MOCK;
+
+/**
+ * 網址列的查詢字串是不是標準寫法。啟動時 `tidyAddressBar` 已經改寫過，正常情況下一定是；
+ * 不是的話代表瀏覽器沒讓改成（例如網址過長），這時 GA 後台的資料遮蓋可能比對不到本站讀得到的參數，
+ * 所以那一次載入不啟動 GA：寧可少記一次，也不把遮蓋不到的網址送出去。
+ */
+const isQueryInStandardForm = (): boolean => window.location.search.slice(1) === new URLSearchParams(window.location.search).toString();
 
 /**
  * 來源頁只取到網站為止（和瀏覽器預設交給別站的內容相同）。
@@ -32,10 +39,10 @@ const referrerSite = (): string => {
 /**
  * 只在 production 載入 Google Analytics（沿用舊站 gtag ID）；只會載入一次。
  * 換頁由本站送（`send_page_view: false`），GA 後台的「頁面根據瀏覽器記錄事件而變更」要保持關閉，否則每次站內換頁會算兩次。
- * 後台還設了資料遮蓋；兩項設定都不在這個 repo 裡，見 README「Google Analytics 的設定」。
+ * 後台還有資料遮蓋等幾項設定，都不在這個 repo 裡，見 README「Google Analytics 的設定」。
  */
 export const initAnalytics = (): void => {
-  if (!isEnabled() || window.gtag) {
+  if (!isEnabled() || window.gtag || !isQueryInStandardForm()) {
     return;
   }
   window.dataLayer = window.dataLayer ?? [];
@@ -45,6 +52,9 @@ export const initAnalytics = (): void => {
     window.dataLayer?.push(arguments);
   };
   window.gtag('js', new Date());
+  // 先給網站的標題。GA 手上沒有標題時會去讀分頁標題，而頁面還沒回報自己的標題之前就可能有事件送出
+  // （Safari 載入時可能先送一筆捲動事件），那時分頁標題可能已經換成含搜尋字的那一個
+  window.gtag('set', { page_title: DEFAULT_TITLE });
   window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false, page_referrer: referrerSite() });
   const script = document.createElement('script');
   script.async = true;
@@ -52,11 +62,25 @@ export const initAnalytics = (): void => {
   document.head.appendChild(script);
 };
 
-/** 送一筆 `page_view`，內容是網址列目前的路徑與查詢字串；`#` 之後的部分不送（GA 的資料遮蓋不處理 `#` 之後）。 */
-export const trackPageView = (): void => {
+/**
+ * 之後送出的每一筆事件都帶這個頁面標題（gtag 的 `set`）。
+ * 分頁標題可能含使用者輸入的字（搜尋的姓名、電話、身分證）或網友自己寫的標題，那些不送給 GA。
+ * 只在 `page_view` 上給標題不夠：捲動、點擊、表單這些 GA 自動送的事件會各自去讀分頁標題。
+ */
+export const reportPageTitle = (title: string): void => {
   if (!isEnabled()) {
     return;
   }
-  const { origin, pathname, search } = window.location;
-  window.gtag?.('event', PAGE_VIEW_EVENT, { page_path: `${pathname}${search}`, page_location: `${origin}${pathname}${search}`, page_title: document.title });
+  window.gtag?.('set', { page_title: title });
+};
+
+/**
+ * 送一筆 `page_view`。`page` 是路徑加查詢字串，不含 `#` 之後的部分（GA 的資料遮蓋不處理 `#` 之後）。
+ * 標題不在這裡給，用的是 `reportPageTitle` 先前給的那一個。
+ */
+export const trackPageView = (page: string): void => {
+  if (!isEnabled()) {
+    return;
+  }
+  window.gtag?.('event', PAGE_VIEW_EVENT, { page_path: page, page_location: `${window.location.origin}${page}` });
 };

@@ -8,6 +8,8 @@ test('home → judgment search → judgment detail', async ({ page }) => {
   await page.getByRole('button', { name: '查詢', exact: true }).click();
 
   await expect(page).toHaveURL(/\/judgments\?keyword=/);
+  // 搜尋字在網址上：向別的網站（含 Google Analytics）發請求時，來源頁只能給到網站為止
+  await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'strict-origin-when-cross-origin');
   await expect(page.getByText(/找到 5 筆與「王大明」相關的判決/)).toBeVisible();
   const firstResult = page.getByRole('article').first();
   await expect(firstResult.getByText('法院判決')).toBeVisible();

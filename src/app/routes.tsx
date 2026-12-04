@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { replace, type RouteObject } from 'react-router-dom';
 import { RouteErrorPage } from '@/pages/RouteErrorPage';
 import { AppLoading } from '@/shared/components/AppLoading';
 import { ROUTES } from '@/shared/constants/routes';
@@ -21,7 +21,8 @@ export const appRoutes: RouteObject[] = [
           { path: ROUTES.cases, lazy: async () => ({ Component: (await import('@/features/cases/CaseListPage')).CaseListPage }) },
           { path: ROUTES.caseCreate, lazy: async () => ({ Component: (await import('@/features/cases/CaseCreatePage')).CaseCreatePage }) },
           { path: ROUTES.caseDetail, lazy: async () => ({ Component: (await import('@/features/cases/CaseDetailPage')).CaseDetailPage }) },
-          { path: ROUTES.legacyUpload, element: <Navigate to={ROUTES.caseCreate} replace /> },
+          // 舊站的連結，只會從站外進來（站內請直接連 ROUTES.caseCreate）。在 loader 就轉走，router 不會先顯示、也不會先算一次瀏覽
+          { path: ROUTES.legacyUpload, loader: () => replace(ROUTES.caseCreate) },
           { path: ROUTES.profile, lazy: async () => ({ Component: (await import('@/features/profile/ProfilePage')).ProfilePage }) },
           { path: ROUTES.geoHazards, lazy: async () => ({ Component: (await import('@/features/geo-hazards/GeoHazardsPage')).GeoHazardsPage }) },
           { path: ROUTES.faq, lazy: async () => ({ Component: (await import('@/pages/FaqPage')).FaqPage }) },
